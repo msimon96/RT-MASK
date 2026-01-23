@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RT-MASK Report</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        .meta-info {
+            background: #f8f9fa;
+            padding: 15px 30px;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .meta-info span {
+            color: #6c757d;
+        }
+        .results {
+            padding: 30px;
+        }
+        .result-card {
+            background: #ffffff;
+            border: 1px solid #e9ecef;
+            border-radius: 8px;
+            padding: 25px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .result-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(0,0,0,0.15);
+        }
+        .result-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #667eea;
+        }
+        .result-header h2 {
+            color: #667eea;
+            font-size: 1.5em;
+        }
+        .domain-tag {
+            background: #667eea;
+            color: white;
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 15px;
+        }
+        .info-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid #667eea;
+        }
+        .info-item .label {
+            color: #6c757d;
+            font-size: 0.85em;
+            text-transform: uppercase;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+        .info-item .value {
+            color: #212529;
+            font-size: 1.1em;
+            word-break: break-all;
+        }
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 0.9em;
+            font-weight: 600;
+        }
+        .status-online {
+            background: #d4edda;
+            color: #155724;
+        }
+        .status-offline {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        .section-title {
+            color: #495057;
+            font-size: 1.2em;
+            margin: 20px 0 15px 0;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #dee2e6;
+        }
+        footer {
+            background: #f8f9fa;
+            padding: 20px;
+            text-align: center;
+            color: #6c757d;
+            border-top: 1px solid #dee2e6;
+        }
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            .container {
+                box-shadow: none;
+            }
+            .result-card {
+                page-break-inside: avoid;
+            }
+        }
+        @media (max-width: 768px) {
+            .info-grid {
+                grid-template-columns: 1fr;
+            }
+            header h1 {
+                font-size: 1.8em;
+            }
+            .meta-info {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🎭 RT-MASK Report</h1>
+            <p>Red Team Mask for IPv4 to IPv6 Obfuscation</p>
+        </header>
+
+        <div class="meta-info">
+            <span><strong>Generated:</strong> {{ generated_at }}</span>
+            <span><strong>Total Results:</strong> {{ total_results }}</span>
+        </div>
+
+        <div class="results">
+            {% for result in results %}
+            <div class="result-card">
+                <div class="result-header">
+                    <h2>{{ result.ipv4 }}</h2>
+                    {% if result.domain %}
+                    <span class="domain-tag">{{ result.domain }}</span>
+                    {% endif %}
+                </div>
+
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="label">IPv6 Address</div>
+                        <div class="value">{{ result.ipv6 }}</div>
+                    </div>
+
+                    <div class="info-item">
+                        <div class="label">HTTP URL</div>
+                        <div class="value"><a href="{{ result.url_nossl }}" target="_blank">{{ result.url_nossl }}</a></div>
+                    </div>
+
+                    <div class="info-item">
+                        <div class="label">HTTPS URL</div>
+                        <div class="value"><a href="{{ result.url_ssl }}" target="_blank">{{ result.url_ssl }}</a></div>
+                    </div>
+                </div>
+
+                {% if result.geolocation %}
+                <h3 class="section-title">📍 Geolocation</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="label">Location</div>
+                        <div class="value">{{ result.geolocation.city }}, {{ result.geolocation.country }}</div>
+                    </div>
+
+                    <div class="info-item">
+                        <div class="label">Coordinates</div>
+                        <div class="value">{{ result.geolocation.latitude }}, {{ result.geolocation.longitude }}</div>
+                    </div>
+
+                    <div class="info-item">
+                        <div class="label">Timezone</div>
+                        <div class="value">{{ result.geolocation.timezone }}</div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if result.network_info %}
+                <h3 class="section-title">🌐 Network Information</h3>
+                <div class="info-grid">
+                    <div class="info-item">
+                        <div class="label">Status</div>
+                        <div class="value">
+                            <span class="status-badge {% if result.network_info.is_reachable %}status-online{% else %}status-offline{% endif %}">
+                                {% if result.network_info.is_reachable %}✅ Online{% else %}❌ Offline{% endif %}
+                            </span>
+                        </div>
+                    </div>
+
+                    {% if result.network_info.latency_ms %}
+                    <div class="info-item">
+                        <div class="label">Latency</div>
+                        <div class="value">{{ "%.2f"|format(result.network_info.latency_ms) }} ms</div>
+                    </div>
+                    {% endif %}
+
+                    {% if result.network_info.reverse_dns %}
+                    <div class="info-item">
+                        <div class="label">Reverse DNS</div>
+                        <div class="value">{{ result.network_info.reverse_dns }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                {% if result.whois_info %}
+                <h3 class="section-title">ℹ️ WHOIS Information</h3>
+                <div class="info-grid">
+                    {% if result.whois_info.registrar %}
+                    <div class="info-item">
+                        <div class="label">Registrar</div>
+                        <div class="value">{{ result.whois_info.registrar }}</div>
+                    </div>
+                    {% endif %}
+
+                    {% if result.whois_info.creation_date %}
+                    <div class="info-item">
+                        <div class="label">Creation Date</div>
+                        <div class="value">{{ result.whois_info.creation_date }}</div>
+                    </div>
+                    {% endif %}
+
+                    {% if result.whois_info.expiration_date %}
+                    <div class="info-item">
+                        <div class="label">Expiration Date</div>
+                        <div class="value">{{ result.whois_info.expiration_date }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+
+                {% if result.qr_code_path %}
+                <h3 class="section-title">📱 QR Code</h3>
+                <div class="info-item">
+                    <div class="label">QR Code Path</div>
+                    <div class="value">{{ result.qr_code_path }}</div>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+
+        <footer>
+            <p>Generated by RT-MASK - Red Team Mask for IPv4 to IPv6 Obfuscation</p>
+            <p style="margin-top: 10px; font-size: 0.9em;">
+                <a href="https://github.com/msimon96/RT-MASK" target="_blank" style="color: #667eea; text-decoration: none;">
+                    GitHub Repository
+                </a>
+            </p>
+        </footer>
+    </div>
+</body>
+</html>
