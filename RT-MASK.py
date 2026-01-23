@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import List, Optional
 from rtmask.core.ip_converter import IPConverter, IPConversionResult
 from rtmask.utils.output_formatter import OutputFormatter
+from rtmask.utils.validators import InputValidator
 
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
@@ -54,33 +55,64 @@ def generate_banner() -> str:
 
 def process_input(converter: IPConverter, args: argparse.Namespace) -> List[IPConversionResult]:
     results = []
-    
+    validator = InputValidator()
+
     if args.ip:
+        if not validator.validate_ipv4(args.ip):
+            print(f"\033[91mError: Invalid IPv4 address: {args.ip}\033[0m")
+            return results
         result = converter.process_ip(args.ip, args.qr)
         if result:
             results.append(result)
-    
+
     elif args.domain:
+        if not validator.validate_domain(args.domain):
+            print(f"\033[91mError: Invalid domain name: {args.domain}\033[0m")
+            return results
         result = converter.process_ip(args.domain, args.qr)
         if result:
             results.append(result)
     
     elif args.cidr:
+        is_valid, error_msg = validator.validate_cidr(args.cidr)
+        if not is_valid:
+            print(f"\033[91mError: {error_msg}\033[0m")
+            return results
         results.extend(converter.process_cidr(args.cidr, args.qr))
     
     elif args.file:
-        with open(args.file) as f:
-            for line in f:
-                line = line.strip()
-                if not line or line.startswith('#'):
-                    continue
-                    
-                if '/' in line:  # CIDR notation
-                    results.extend(converter.process_cidr(line, args.qr))
-                else:
-                    result = converter.process_ip(line, args.qr)
-                    if result:
-                        results.append(result)
+        # Validate file path
+        is_valid, error_msg = validator.validate_file_path(args.file, must_exist=True)
+        if not is_valid:
+            print(f"\033[91mError: {error_msg}\033[0m")
+            return results
+
+        try:
+            file_path = Path(args.file)
+
+            with open(file_path, 'r', encoding='utf-8') as f:
+                for line_num, line in enumerate(f, 1):
+                    line = line.strip()
+                    if not line or line.startswith('#'):
+                        continue
+
+                    try:
+                        if '/' in line:  # CIDR notation
+                            results.extend(converter.process_cidr(line, args.qr))
+                        else:
+                            result = converter.process_ip(line, args.qr)
+                            if result:
+                                results.append(result)
+                    except KeyboardInterrupt:
+                        raise
+                    except Exception as e:
+                        print(f"\033[91mError processing line {line_num} ('{line}'): {str(e)}\033[0m")
+        except PermissionError:
+            print(f"\033[91mError: Permission denied: {args.file}\033[0m")
+        except UnicodeDecodeError:
+            print(f"\033[91mError: File encoding issue. Please ensure the file is UTF-8 encoded.\033[0m")
+        except OSError as e:
+            print(f"\033[91mError reading file {args.file}: {str(e)}\033[0m")
     
     else:  # Interactive mode
         while True:
@@ -100,6 +132,9 @@ def process_input(converter: IPConverter, args: argparse.Namespace) -> List[IPCo
                 print("\nExiting...")
                 break
                 
+            except EOFError:
+                print("\nExiting...")
+                break
             except Exception as e:
                 print(f"\033[91mError: {str(e)}\033[0m")
     
