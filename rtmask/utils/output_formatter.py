@@ -14,9 +14,12 @@ class OutputFormatter:
         self.output_dir = Path(output_dir) if output_dir else Path.cwd()
         self.output_dir.mkdir(parents=True, exist_ok=True)
         self.console = Console()
-        
+
         # Setup Jinja2 environment
         template_dir = Path(__file__).parent.parent / 'templates'
+        if not template_dir.exists():
+            template_dir.mkdir(parents=True, exist_ok=True)
+            self.console.print(f"[yellow]Warning: Templates directory created at {template_dir}[/yellow]")
         self.jinja_env = Environment(loader=FileSystemLoader(str(template_dir)))
 
     def print_result(self, result: IPConversionResult):
@@ -67,60 +70,86 @@ class OutputFormatter:
         """Save results to a JSON file."""
         if isinstance(results, IPConversionResult):
             results = [results]
-        
-        output_file = self.output_dir / filename
-        with output_file.open('w') as f:
-            json.dump([self._result_to_dict(r) for r in results], f, indent=2)
-        
-        self.console.print(f"Results saved to [cyan]{output_file}[/cyan]")
+
+        try:
+            output_file = self.output_dir / filename
+            with output_file.open('w', encoding='utf-8') as f:
+                json.dump([self._result_to_dict(r) for r in results], f, indent=2, ensure_ascii=False)
+
+            self.console.print(f"[green]✓[/green] Results saved to [cyan]{output_file}[/cyan]")
+        except PermissionError:
+            self.console.print(f"[red]Error: Permission denied writing to {output_file}[/red]")
+            raise
+        except OSError as e:
+            self.console.print(f"[red]Error: Failed to write file {output_file}: {str(e)}[/red]")
+            raise
 
     def save_html(self, results: Union[IPConversionResult, List[IPConversionResult]], filename: str):
         """Save results to an HTML file with a modern, responsive design."""
         if isinstance(results, IPConversionResult):
             results = [results]
-        
-        template = self.jinja_env.get_template('report.html')
-        html_content = template.render(
-            results=results,
-            generated_at=datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
-            total_results=len(results)
-        )
-        
-        output_file = self.output_dir / filename
-        output_file.write_text(html_content)
-        
-        self.console.print(f"HTML report saved to [cyan]{output_file}[/cyan]")
+
+        try:
+            template = self.jinja_env.get_template('report.html')
+            html_content = template.render(
+                results=results,
+                generated_at=datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                total_results=len(results)
+            )
+
+            output_file = self.output_dir / filename
+            output_file.write_text(html_content, encoding='utf-8')
+
+            self.console.print(f"[green]✓[/green] HTML report saved to [cyan]{output_file}[/cyan]")
+        except FileNotFoundError:
+            self.console.print("[red]Error: HTML template 'report.html' not found in templates directory[/red]")
+            raise
+        except PermissionError:
+            self.console.print(f"[red]Error: Permission denied writing to {output_file}[/red]")
+            raise
+        except OSError as e:
+            self.console.print(f"[red]Error: Failed to write HTML file {output_file}: {str(e)}[/red]")
+            raise
 
     def save_csv(self, results: Union[IPConversionResult, List[IPConversionResult]], filename: str):
         """Save results to a CSV file."""
         if isinstance(results, IPConversionResult):
             results = [results]
-        
-        output_file = self.output_dir / filename
-        with output_file.open('w') as f:
-            # Write header
-            f.write("IPv4,IPv6,URL (no SSL),URL (SSL),Domain,Country,City,Latitude,Longitude,Timezone,Reachable,Latency (ms),Reverse DNS\n")
-            
-            # Write data
-            for r in results:
-                row = [
-                    r.ipv4,
-                    r.ipv6,
-                    r.url_nossl,
-                    r.url_ssl,
-                    r.domain or '',
-                    r.geolocation.country if r.geolocation else '',
-                    r.geolocation.city if r.geolocation else '',
-                    str(r.geolocation.latitude) if r.geolocation else '',
-                    str(r.geolocation.longitude) if r.geolocation else '',
-                    r.geolocation.timezone if r.geolocation else '',
-                    str(r.network_info.is_reachable) if r.network_info else '',
-                    str(r.network_info.latency_ms) if r.network_info and r.network_info.latency_ms else '',
-                    r.network_info.reverse_dns if r.network_info and r.network_info.reverse_dns else ''
-                ]
-                f.write(','.join(f'"{str(x)}"' for x in row) + '\n')
-        
-        self.console.print(f"CSV file saved to [cyan]{output_file}[/cyan]")
+
+        try:
+            output_file = self.output_dir / filename
+            with output_file.open('w', encoding='utf-8', newline='') as f:
+                # Write header
+                f.write("IPv4,IPv6,URL (no SSL),URL (SSL),Domain,Country,City,Latitude,Longitude,Timezone,Reachable,Latency (ms),Reverse DNS\n")
+
+                # Write data
+                for r in results:
+                    row = [
+                        r.ipv4,
+                        r.ipv6,
+                        r.url_nossl,
+                        r.url_ssl,
+                        r.domain or '',
+                        r.geolocation.country if r.geolocation else '',
+                        r.geolocation.city if r.geolocation else '',
+                        str(r.geolocation.latitude) if r.geolocation else '',
+                        str(r.geolocation.longitude) if r.geolocation else '',
+                        r.geolocation.timezone if r.geolocation else '',
+                        str(r.network_info.is_reachable) if r.network_info else '',
+                        str(r.network_info.latency_ms) if r.network_info and r.network_info.latency_ms else '',
+                        r.network_info.reverse_dns if r.network_info and r.network_info.reverse_dns else ''
+                    ]
+                    # Properly escape quotes in CSV values
+                    escaped_row = [str(x).replace('"', '""') for x in row]
+                    f.write(','.join(f'"{x}"' for x in escaped_row) + '\n')
+
+            self.console.print(f"[green]✓[/green] CSV file saved to [cyan]{output_file}[/cyan]")
+        except PermissionError:
+            self.console.print(f"[red]Error: Permission denied writing to {output_file}[/red]")
+            raise
+        except OSError as e:
+            self.console.print(f"[red]Error: Failed to write CSV file {output_file}: {str(e)}[/red]")
+            raise
 
     @staticmethod
     def _result_to_dict(result: IPConversionResult) -> dict:
