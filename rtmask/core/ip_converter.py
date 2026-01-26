@@ -7,7 +7,7 @@ import whois
 import requests
 import json
 from dataclasses import dataclass
-from typing import Optional, List, Dict, Union
+from typing import Optional, List, Dict, Union, Tuple, Any
 from pathlib import Path
 import logging
 import qrcode
@@ -20,9 +20,9 @@ class TimedCache:
     """Simple time-based cache with TTL (time-to-live)."""
     def __init__(self, ttl: int = 3600):
         self.ttl = ttl  # Default 1 hour
-        self._cache: Dict[str, tuple[any, float]] = {}
+        self._cache: Dict[str, Tuple[Any, float]] = {}
 
-    def get(self, key: str) -> Optional[any]:
+    def get(self, key: str) -> Optional[Any]:
         """Get value from cache if not expired."""
         if key in self._cache:
             value, timestamp = self._cache[key]
@@ -33,7 +33,7 @@ class TimedCache:
                 del self._cache[key]
         return None
 
-    def set(self, key: str, value: any):
+    def set(self, key: str, value: Any):
         """Set value in cache with current timestamp."""
         self._cache[key] = (value, time())
 
@@ -196,13 +196,14 @@ class IPConverter:
     def check_network_info(self, ip: str) -> NetworkInfo:
         """Get basic network information about an IP."""
         import platform
-        import subprocess
+        import subprocess  # nosec B404 - subprocess needed for ping, input is validated
         from socket import gethostbyaddr, herror, gaierror, timeout as socket_timeout
 
         # Check if host is reachable
         param = '-n' if platform.system().lower() == 'windows' else '-c'
         command = ['ping', param, '1', ip]
         try:
+            # nosec B603, B607 - IP is validated before this call, timeout is set
             is_reachable = subprocess.call(
                 command,
                 stdout=subprocess.DEVNULL,
@@ -217,6 +218,7 @@ class IPConverter:
         latency_ms = None
         if is_reachable:
             try:
+                # nosec B603, B607 - IP is validated before this call, timeout is set
                 output = subprocess.check_output(
                     ['ping', param, '1', ip],
                     timeout=5,

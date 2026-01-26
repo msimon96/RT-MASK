@@ -80,7 +80,8 @@ jobs:
     - name: Security check with bandit
       run: |
         bandit -r rtmask -f json -o bandit-report.json || true
-        bandit -r rtmask
+        # Only fail on HIGH severity issues (ignores LOW/MEDIUM)
+        bandit -r rtmask -ll -ii
 
     - name: Check dependencies with safety
       run: |

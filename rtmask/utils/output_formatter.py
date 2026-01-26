@@ -15,12 +15,15 @@ class OutputFormatter:
         self.output_dir.mkdir(parents=True, exist_ok=True)
         self.console = Console()
 
-        # Setup Jinja2 environment
+        # Setup Jinja2 environment with autoescape for security
         template_dir = Path(__file__).parent.parent / 'templates'
         if not template_dir.exists():
             template_dir.mkdir(parents=True, exist_ok=True)
             self.console.print(f"[yellow]Warning: Templates directory created at {template_dir}[/yellow]")
-        self.jinja_env = Environment(loader=FileSystemLoader(str(template_dir)))
+        self.jinja_env = Environment(
+            loader=FileSystemLoader(str(template_dir)),
+            autoescape=True  # Prevent XSS vulnerabilities
+        )
 
     def print_result(self, result: IPConversionResult):
         """Print a single result to console with rich formatting."""
