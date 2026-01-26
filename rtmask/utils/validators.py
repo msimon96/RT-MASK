@@ -3,7 +3,7 @@
 
 import ipaddress
 import re
-from typing import Optional
+from typing import Optional, Tuple
 from pathlib import Path
 
 
@@ -56,7 +56,7 @@ class InputValidator:
         return bool(InputValidator.DOMAIN_PATTERN.match(domain))
 
     @staticmethod
-    def validate_cidr(cidr: str, min_prefix: Optional[int] = None) -> tuple[bool, Optional[str]]:
+    def validate_cidr(cidr: str, min_prefix: Optional[int] = None) -> Tuple[bool, Optional[str]]:
         """Validate CIDR notation.
 
         Args:
@@ -83,7 +83,7 @@ class InputValidator:
             return (False, f"Invalid CIDR notation: {str(e)}")
 
     @staticmethod
-    def validate_file_path(file_path: str, must_exist: bool = True) -> tuple[bool, Optional[str]]:
+    def validate_file_path(file_path: str, must_exist: bool = True) -> Tuple[bool, Optional[str]]:
         """Validate file path for safety.
 
         Args:

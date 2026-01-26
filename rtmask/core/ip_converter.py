@@ -7,7 +7,7 @@ import whois
 import requests
 import json
 from dataclasses import dataclass
-from typing import Optional, List, Dict, Union
+from typing import Optional, List, Dict, Union, Tuple, Any
 from pathlib import Path
 import logging
 import qrcode
@@ -20,9 +20,9 @@ class TimedCache:
     """Simple time-based cache with TTL (time-to-live)."""
     def __init__(self, ttl: int = 3600):
         self.ttl = ttl  # Default 1 hour
-        self._cache: Dict[str, tuple[any, float]] = {}
+        self._cache: Dict[str, Tuple[Any, float]] = {}
 
-    def get(self, key: str) -> Optional[any]:
+    def get(self, key: str) -> Optional[Any]:
         """Get value from cache if not expired."""
         if key in self._cache:
             value, timestamp = self._cache[key]
@@ -33,7 +33,7 @@ class TimedCache:
                 del self._cache[key]
         return None
 
-    def set(self, key: str, value: any):
+    def set(self, key: str, value: Any):
         """Set value in cache with current timestamp."""
         self._cache[key] = (value, time())
 
