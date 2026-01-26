@@ -15,6 +15,8 @@ from datetime import datetime
 from functools import lru_cache
 from time import time
 from concurrent.futures import ThreadPoolExecutor, as_completed
+import subprocess  # nosec B404 - subprocess needed for ping, input is validated
+import platform
 
 class TimedCache:
     """Simple time-based cache with TTL (time-to-live)."""
@@ -195,8 +197,6 @@ class IPConverter:
 
     def check_network_info(self, ip: str) -> NetworkInfo:
         """Get basic network information about an IP."""
-        import platform
-        import subprocess  # nosec B404 - subprocess needed for ping, input is validated
         from socket import gethostbyaddr, herror, gaierror, timeout as socket_timeout
 
         # Check if host is reachable
