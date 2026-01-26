@@ -68,7 +68,7 @@ See [IMPROVEMENTS.md](IMPROVEMENTS.md) for detailed changelog of 72 improvements
 
 ### Prerequisites
 
-- Python 3.8 or higher
+- Python 3.9 or higher
 - pip package manager
 
 ### Quick Install (Python - Recommended)
@@ -318,7 +318,7 @@ pytest -v tests/
 
 Automated testing runs on:
 - **Operating Systems**: Ubuntu, macOS, Windows
-- **Python Versions**: 3.8, 3.9, 3.10, 3.11
+- **Python Versions**: 3.9, 3.10, 3.11, 3.12
 - **Checks**: Tests, linting, type checking, security scanning
 
 ## Development

@@ -5,7 +5,14 @@ All notable changes to RT-MASK will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.1.0] - 2026-01-25
+## [2.1.0] - 2026-01-26
+
+### Breaking Changes
+- **Minimum Python version now 3.9+** - Python 3.8 reached EOL in October 2024
+  - Allows use of modern dependency versions
+  - Improved security through continued Python support
+  - Upgraded Pillow from 10.0.1 to 10.3.0
+  - CI/CD now tests on Python 3.9, 3.10, 3.11, 3.12
 
 ### Critical Bug Fixes
 - **Fixed IPv6 conversion algorithm** - The core conversion now correctly produces IPv4-mapped IPv6 addresses
@@ -54,7 +61,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   - Network operations (mocked)
 - **CI/CD pipeline** (.github/workflows/ci.yml)
   - Multi-OS testing (Ubuntu, macOS, Windows)
-  - Multi-Python version testing (3.8, 3.9, 3.10, 3.11)
+  - Multi-Python version testing (3.9, 3.10, 3.11, 3.12)
   - Automated linting (flake8)
   - Type checking (mypy)
   - Security scanning (bandit, safety)
@@ -144,7 +151,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - **Lines Added**: ~1,500
 - **Tests Created**: 15
 - **Test Coverage**: Core functionality covered
-- **Breaking Changes**: None (fully backward compatible)
+- **Breaking Changes**: Python 3.9+ now required (was 3.8+)
 
 ## [2.0.0] - 2023-12-14
 
