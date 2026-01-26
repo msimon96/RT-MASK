@@ -196,13 +196,14 @@ class IPConverter:
     def check_network_info(self, ip: str) -> NetworkInfo:
         """Get basic network information about an IP."""
         import platform
-        import subprocess
+        import subprocess  # nosec B404 - subprocess needed for ping, input is validated
         from socket import gethostbyaddr, herror, gaierror, timeout as socket_timeout
 
         # Check if host is reachable
         param = '-n' if platform.system().lower() == 'windows' else '-c'
         command = ['ping', param, '1', ip]
         try:
+            # nosec B603, B607 - IP is validated before this call, timeout is set
             is_reachable = subprocess.call(
                 command,
                 stdout=subprocess.DEVNULL,
@@ -217,6 +218,7 @@ class IPConverter:
         latency_ms = None
         if is_reachable:
             try:
+                # nosec B603, B607 - IP is validated before this call, timeout is set
                 output = subprocess.check_output(
                     ['ping', param, '1', ip],
                     timeout=5,

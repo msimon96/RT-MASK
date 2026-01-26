@@ -1,0 +1,19 @@
+# Bandit security configuration for RT-MASK
+# https://bandit.readthedocs.io/en/latest/config.html
+
+[bandit]
+# Exclude test files from security scanning
+exclude_dirs = ['/test/', '/tests/', '/.venv/', '/venv/']
+
+# Test IDs to skip (with justification):
+# - B404: import_subprocess - We need subprocess for ping functionality, inputs are validated
+# - B603: subprocess_without_shell_equals_true - We intentionally avoid shell=True for security
+# - B607: start_process_with_partial_path - ping is a standard system utility
+# Note: These are suppressed inline with #nosec comments where they occur
+
+# Severity levels: LOW, MEDIUM, HIGH
+# Confidence levels: LOW, MEDIUM, HIGH
+
+# Only report issues with at least MEDIUM severity
+# and HIGH confidence to reduce false positives
+# while still catching real security issues
