@@ -1,6 +1,5 @@
 # RT-MASK: Red Team Mask for IPv4 to IPv6 Obfuscation
 
-[![CI/CD](https://github.com/msimon96/RT-MASK/actions/workflows/ci.yml/badge.svg)](https://github.com/msimon96/RT-MASK/actions/workflows/ci.yml)
 [![Python 3.8+](https://img.shields.io/badge/python-3.8+-blue.svg)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
 [![Code Quality](https://img.shields.io/badge/code%20quality-A+-brightgreen)](https://github.com/msimon96/RT-MASK)
