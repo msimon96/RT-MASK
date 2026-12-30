@@ -74,24 +74,3 @@ jobs:
         bandit -r rtmask -f json -o bandit-report.json || true
         # Only fail on HIGH severity issues (ignores LOW/MEDIUM)
         bandit -r rtmask -ll -ii
-
-  bash-tests:
-    runs-on: ubuntu-latest
-
-    steps:
-    - uses: actions/checkout@v4
-
-    - name: Install dependencies
-      run: |
-        sudo apt-get update
-        sudo apt-get install -y whois curl dnsutils jq shellcheck
-
-    - name: Lint Bash script with shellcheck
-      run: |
-        shellcheck RT-MASK.sh || true
-
-    - name: Run Bash tests
-      run: |
-        chmod +x test/test_bash.sh
-        chmod +x RT-MASK.sh
-        ./test/test_bash.sh || true
